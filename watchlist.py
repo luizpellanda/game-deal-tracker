@@ -251,3 +251,30 @@ def change_watchlist(
         )
     else:
         return {"game_id": game_id, "target_price": body.target_price}
+
+
+@router.delete("/watchlist/{game_id}")
+def delete_watchlist(
+    game_id: int,
+    access_token: Annotated[str | None, Cookie()] = None,
+):
+    user = get_current_user(access_token)
+    user_id = user["id"]
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        row = conn.execute(
+            """
+            DELETE FROM watchlist
+            WHERE user_id = %s
+            AND game_id = %s
+            RETURNING user_id
+            """,
+            (user_id, game_id),
+        ).fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=404, detail="This game is not in your watchlist."
+        )
+
+    return {"detail": "Game removed from your watchlist."}
