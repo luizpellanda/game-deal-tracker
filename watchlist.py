@@ -30,6 +30,15 @@ class NewWatchListItem(BaseModel):
     )
 
 
+class ChangeTarget(BaseModel):
+    target_price: Decimal | None = Field(
+        gt=0,
+        le=1000,
+        max_digits=10,
+        decimal_places=2,
+    )
+
+
 @router.post("/watchlist", status_code=201)
 def add_to_watchlist(
     body: NewWatchListItem, access_token: Annotated[str | None, Cookie()] = None
@@ -213,3 +222,32 @@ def get_from_watchlist(access_token: Annotated[str | None, Cookie()] = None):
     )
 
     return items
+
+
+@router.patch("/watchlist/{game_id}")
+def change_watchlist(
+    game_id: int,
+    body: ChangeTarget,
+    access_token: Annotated[str | None, Cookie()] = None,
+):
+    user = get_current_user(access_token)
+    user_id = user["id"]
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        row = conn.execute(
+            """
+                UPDATE watchlist
+                SET target_price = %s
+                WHERE user_id = %s
+                AND game_id = %s
+                RETURNING target_price
+                """,
+            (body.target_price, user_id, game_id),
+        ).fetchone()
+
+    if row is None:
+        raise HTTPException(
+            status_code=404, detail="This game is not in your watchlist."
+        )
+    else:
+        return {"game_id": game_id, "target_price": body.target_price}
