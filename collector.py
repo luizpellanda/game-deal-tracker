@@ -8,10 +8,12 @@ from dotenv import load_dotenv
 
 from app import CheapSharkError, fetch_json
 
+CHEAPSHARK_MAX_IDS = 25  # CheapShark accepts up to 25 ids per call
+
 
 def load_monitored_games(conn):
     """Return the games that are being monitored."""
-    rows = conn.execute("SELECT id FROM games").fetchall()
+    rows = conn.execute("SELECT DISTINCT game_id FROM watchlist").fetchall()
 
     game_ids = []
     for row in rows:
@@ -45,27 +47,40 @@ def main():
     today = datetime.now(timezone.utc).date()
 
     with psycopg.connect(database_url) as conn:
-        games_loaded = load_monitored_games(conn)
-        print(f"Games to collect: {len(games_loaded)}.")
+        game_ids = load_monitored_games(conn)
+    print(f"Games to collect: {len(game_ids)}.")
 
-    ids_text = ",".join(str(game_id) for game_id in games_loaded)
-
-    try:
-        games = fetch_json("games", {"ids": ids_text})
-    except CheapSharkError as e:
-        sys.exit(f"Collector stopped, no prices saved: {e}")
-    print(f"Games received: {len(games)}.")
+    if not game_ids:
+        print("No games to collect.")
+        return
 
     saved = 0
     skipped = 0
+    batch_number = 0
+    for start in range(0, len(game_ids), CHEAPSHARK_MAX_IDS):
+        batch = game_ids[start : start + CHEAPSHARK_MAX_IDS]
+        batch_number = batch_number + 1
+        ids_text = ",".join(str(game_id) for game_id in batch)
+
+        try:
+            games = fetch_json("games", {"ids": ids_text})
+        except CheapSharkError as e:
+            sys.exit(
+                f"Collector stopped at batch {batch_number}: {e}. "
+                f"Saved before stopping: {saved}."
+            )
+        print(f"Batch {batch_number}: {len(games)} games received.")
+
+        with psycopg.connect(database_url) as conn:
+            for game_id, game in games.items():
+                for deal in game["deals"]:
+                    inserted = save_price(conn, game_id, deal, today)
+                    if inserted == 1:
+                        saved = saved + 1
+                    else:
+                        skipped = skipped + 1
+
     with psycopg.connect(database_url) as conn:
-        for game_id, game in games.items():
-            for deal in game["deals"]:
-                inserted = save_price(conn, game_id, deal, today)
-                if inserted == 1:
-                    saved = saved + 1
-                else:
-                    skipped = skipped + 1
         row = conn.execute("SELECT COUNT(*) FROM price_history").fetchone()
 
     print(f"Saved: {saved}, skipped: {skipped}.")
