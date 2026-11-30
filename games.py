@@ -5,9 +5,10 @@ from decimal import Decimal
 from typing import Annotated
 
 import psycopg
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Cookie, HTTPException, Query
 
 from app import CheapSharkError, fetch_json
+from auth import get_current_user
 from config import DATABASE_URL
 
 router = APIRouter()
@@ -107,7 +108,12 @@ def get_game_history(game_id: int):
 
 
 @router.get("/games/search")
-def search_games(title: Annotated[str, Query(min_length=2)]):
+def search_games(
+    title: Annotated[str, Query(min_length=2)],
+    access_token: Annotated[str | None, Cookie()] = None,
+):
+    get_current_user(access_token)
+
     key = title.strip().lower()
     saved = GAME_SEARCH_CACHE.get(key)
     if saved and time.monotonic() - saved[0] < CACHE_SECONDS:
