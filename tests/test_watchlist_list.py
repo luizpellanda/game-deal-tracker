@@ -41,13 +41,13 @@ def add_game(game_id, title):
     )
 
 
-def add_price(game_id, store_id, sale_price, normal_price, day):
+def add_price(game_id, store_id, sale_price, normal_price, day, deal_id=None):
     run(
         """
-        INSERT INTO price_history (game_id, store_id, sale_price, normal_price, recorded_on)
-        VALUES (%s, %s, %s, %s, %s)
+        INSERT INTO price_history (game_id, store_id, sale_price, normal_price, recorded_on, deal_id)
+        VALUES (%s, %s, %s, %s, %s, %s)
         """,
-        (game_id, store_id, sale_price, normal_price, day),
+        (game_id, store_id, sale_price, normal_price, day, deal_id),
     )
 
 
@@ -119,7 +119,7 @@ def test_user_id_in_the_address_is_ignored(clear_watchlist, client):
 def test_item_shows_all_fields(clear_watchlist, client):
     # One game with a price in one store today
     add_game(1, "ELDEN RING")
-    add_price(1, 7, "20.45", "59.99", TODAY)
+    add_price(1, 7, "20.45", "59.99", TODAY, deal_id="abc123")
     user_id = log_in(client, "test1")
     follow(user_id, 1, "25.00")
 
@@ -133,6 +133,7 @@ def test_item_shows_all_fields(clear_watchlist, client):
             "normal_price": 59.99,
             "store_id": 7,
             "recorded_on": "2026-11-23",
+            "deal_id": "abc123",
             "discount_percent": 66,
             "below_target": True,
         }

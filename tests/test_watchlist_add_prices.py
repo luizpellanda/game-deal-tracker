@@ -55,15 +55,15 @@ def test_new_game_saves_todays_prices(clear_watchlist, client, fake_cheapshark):
     assert response.status_code == 201
     rows = query(
         """
-        SELECT store_id, sale_price, normal_price, recorded_on
+        SELECT store_id, sale_price, normal_price, recorded_on, deal_id
         FROM price_history
         WHERE game_id = 10
         ORDER BY store_id
         """
     )
     assert rows == [
-        (1, Decimal("9.99"), Decimal("19.99"), today_utc()),
-        (2, Decimal("14.99"), Decimal("19.99"), today_utc()),
+        (1, Decimal("9.99"), Decimal("19.99"), today_utc(), "deal-1"),
+        (2, Decimal("14.99"), Decimal("19.99"), today_utc(), "deal-2"),
     ]
 
 
@@ -106,5 +106,6 @@ def test_new_game_shows_a_price_in_the_list_right_away(
     assert len(items) == 1
     assert items[0]["lowest_price"] == 9.99
     assert items[0]["store_id"] == 1
+    assert items[0]["deal_id"] == "deal-1"
     assert items[0]["recorded_on"] == today_utc().isoformat()
     assert items[0]["below_target"] is True

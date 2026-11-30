@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS price_history (
     sale_price NUMERIC(10, 2) NOT NULL,
     normal_price NUMERIC(10, 2) NOT NULL,
     recorded_on DATE NOT NULL,
+    deal_id text,  -- CheapShark dealID, for the buy link (cheapshark.com/redirect?dealID=)
     CONSTRAINT fk_price_history
         FOREIGN KEY (game_id)
         REFERENCES games (id),

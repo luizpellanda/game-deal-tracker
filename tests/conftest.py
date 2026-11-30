@@ -67,8 +67,8 @@ def fake_cheapshark(monkeypatch):
         else:
             # Two stores: store 1 at $9.99 and store 2 at $14.99 (normally $19.99)
             deals = [
-                {"storeID": "1", "price": "9.99", "retailPrice": "19.99"},
-                {"storeID": "2", "price": "14.99", "retailPrice": "19.99"},
+                {"storeID": "1", "dealID": "deal-1", "price": "9.99", "retailPrice": "19.99"},
+                {"storeID": "2", "dealID": "deal-2", "price": "14.99", "retailPrice": "19.99"},
             ]
         return {
             "info": {

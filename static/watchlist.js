@@ -145,7 +145,17 @@ function watchCard(item) {
   }
   body.append(prices);
   if (item.lowest_price !== null) {
-    body.append(el("p", "watch-store", `Lowest today at ${storeName(item.store_id)}`));
+    const store = el("p", "watch-store", `Lowest today at ${storeName(item.store_id)}`);
+    if (item.deal_id) {
+      // CheapShark rules: store links must go through CheapShark's own redirect.
+      const buy = el("a", "buy-link", "Buy");
+      buy.href = `https://www.cheapshark.com/redirect?dealID=${encodeURIComponent(decodeURIComponent(item.deal_id))}`;
+      buy.target = "_blank";
+      buy.rel = "noopener";
+      buy.setAttribute("aria-label", `Buy ${item.title} at ${storeName(item.store_id)} (opens CheapShark in a new tab)`);
+      store.append(" · ", buy);
+    }
+    body.append(store);
   }
 
   // Change the target, or clear it (empty = only follow the price).

@@ -80,7 +80,14 @@ def fake_cheapshark(monkeypatch):
         return {
             str(game_id): {
                 "info": {"title": f"Game {game_id}"},
-                "deals": [{"storeID": "1", "price": "9.99", "retailPrice": "19.99"}],
+                "deals": [
+                    {
+                        "storeID": "1",
+                        "dealID": f"deal-{game_id}",
+                        "price": "9.99",
+                        "retailPrice": "19.99",
+                    }
+                ],
             }
             for game_id in ids
         }
@@ -179,3 +186,15 @@ def test_failed_batch_stops_and_keeps_earlier_prices(clear_watchlist, fake_cheap
     # It did not try a 3rd call, and the 1st batch is saved
     assert len(fake_cheapshark) == 2
     assert games_with_prices() == 25
+
+
+def test_collector_saves_the_deal_id(clear_watchlist, fake_cheapshark):
+    # One followed game; the fake gives it dealID "deal-1"
+    add_games(1)
+    person = add_user("test1")
+    follow(person, 1)
+
+    collector.main()
+
+    # The dealID is saved with the price (for the buy link)
+    assert query("SELECT deal_id FROM price_history WHERE game_id = 1") == [("deal-1",)]

@@ -1433,3 +1433,18 @@ tr.cheapest td {
     display: none;
   }
 }
+
+/* Buy link on the watchlist cards (goes through CheapShark's redirect) */
+.buy-link {
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.buy-link::after {
+  content: " ↗";
+}
+
+.buy-link:hover {
+  text-decoration: underline;
+}

@@ -178,7 +178,7 @@ def get_from_watchlist(access_token: Annotated[str | None, Cookie()] = None):
             """
             SELECT DISTINCT ON (w.game_id)
             w.game_id, g.title, g.thumb_url, w.target_price,
-            p.sale_price, p.normal_price, p.store_id, p.recorded_on
+            p.sale_price, p.normal_price, p.store_id, p.recorded_on, p.deal_id
             FROM watchlist w
             JOIN games g ON g.id = w.game_id
             LEFT JOIN price_history p
@@ -218,6 +218,7 @@ def get_from_watchlist(access_token: Annotated[str | None, Cookie()] = None):
                 "normal_price": normal_price,
                 "store_id": row[6],
                 "recorded_on": row[7],
+                "deal_id": row[8],  # for the CheapShark buy link
                 "discount_percent": discount_percent,
                 "below_target": below_target,
             }
