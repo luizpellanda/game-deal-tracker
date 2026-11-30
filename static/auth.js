@@ -3,7 +3,7 @@
 // The browser sends it on every request, and the API answers who is logged in.
 
 const page = document.body.dataset.page;
-const AFTER_LOGIN = "account.html";
+const AFTER_LOGIN = "watchlist.html";
 
 // ---------------------------------------------------------------------------
 // API helpers

@@ -1075,3 +1075,361 @@ tr.cheapest td {
     height: 240px;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Watchlist page
+   --------------------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nav-link[aria-current="page"] {
+  background: var(--surface-sunken);
+}
+
+.app-main {
+  flex: 1;
+  padding-top: clamp(28px, 5vh, 56px);
+  padding-bottom: 64px;
+}
+
+.app-stack {
+  display: grid;
+  gap: 28px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.page-sub {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.demo-note {
+  margin: 0;
+  max-width: 44ch;
+  padding: 10px 14px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* A text input outside a .field (search, target prices) */
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-sunken);
+  color: var(--text-primary);
+  font: inherit;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.input:hover {
+  border-color: var(--text-muted);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--focus);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.input-small {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+}
+
+/* Search */
+
+.search-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+
+.search-results {
+  display: grid;
+  gap: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-results:empty {
+  display: none;
+}
+
+.result {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+
+.result-thumb {
+  display: block;
+  width: 120px;
+  height: 45px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--surface-sunken);
+}
+
+.result-thumb.broken {
+  visibility: hidden;
+}
+
+.result-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.result-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.result-price {
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.result-form {
+  display: flex;
+  gap: 8px;
+}
+
+.result-form .input {
+  width: 9.5rem;
+}
+
+.result-done {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.result .mini-status {
+  grid-column: 2 / -1;
+}
+
+.mini-status {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+.mini-status:empty {
+  display: none;
+}
+
+.mini-status.error {
+  color: var(--error);
+}
+
+/* List of followed games */
+
+.empty {
+  margin: 0;
+  padding: 32px 24px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.watch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.watch-grid:empty {
+  display: none;
+}
+
+.watch-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.watch-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.watch-open .deal-cover {
+  transition: opacity 150ms ease;
+}
+
+.watch-open:hover .deal-cover {
+  opacity: 0.88;
+}
+
+.watch-open[aria-pressed="true"] {
+  box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+.target-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.watch-body {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+
+.watch-body .deal-title {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.watch-store {
+  margin: -4px 0 0;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.target-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.target-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.target-row {
+  display: flex;
+  gap: 8px;
+}
+
+.text-danger {
+  justify-self: start;
+  font-size: 0.875rem;
+  color: var(--danger);
+  text-decoration-color: currentColor;
+}
+
+.text-danger:hover {
+  color: var(--danger-hover);
+}
+
+@media (max-width: 520px) {
+  .result {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .result-thumb {
+    width: 84px;
+    height: 32px;
+  }
+
+  .result-form,
+  .result-done {
+    grid-column: 1 / -1;
+  }
+
+  .result-form .input {
+    width: 100%;
+  }
+
+  .result .mini-status {
+    grid-column: 1 / -1;
+  }
+
+  .page-head h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Header on small phones: keep every link on one line */
+.nav-link {
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .header-actions {
+    gap: 2px;
+  }
+
+  .nav-link {
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand span {
+    display: none;
+  }
+}
