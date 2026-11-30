@@ -1,5 +1,6 @@
 """Watchlist: the games each logged-in person follows, with an optional target price."""
 
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Annotated
 
@@ -10,6 +11,7 @@ from pydantic import BaseModel, Field
 from app import CheapSharkError, fetch_json
 from auth import get_current_user
 from config import DATABASE_URL
+from prices import save_price
 
 router = APIRouter()
 
@@ -115,6 +117,9 @@ def add_to_watchlist(
             raise HTTPException(
                 status_code=502, detail="Could not reach CheapShark. Try again later."
             )
+
+        today = datetime.now(timezone.utc).date()
+        new_game_deals = lookup["deals"]
         new_game = lookup["info"]
         title = new_game["title"]
     else:
@@ -136,6 +141,10 @@ def add_to_watchlist(
                     new_game.get("thumb"),
                 ),
             )
+
+            # Saves today's prices that came with the lookup (one per store)
+            for deal in new_game_deals:
+                save_price(conn, body.game_id, deal, today)
 
         # Adds it to the user's list
         try:
