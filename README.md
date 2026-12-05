@@ -2,6 +2,8 @@
 
 A price tracker for PC games. A daily collector stores prices from the [CheapShark API](https://apidocs.cheapshark.com/) in PostgreSQL, and a FastAPI backend serves today's deals and each game's price history to a small web page.
 
+**Live:** https://dealwatch.dev
+
 The tracked games currently come from a fixed seed list. The next phase replaces it with personal watchlists behind user accounts. I built it for my own use and to practice data pipelines and API design.
 
 ![Game Deal Tracker page with today's discounts and a price history chart](docs/screenshot.png)
