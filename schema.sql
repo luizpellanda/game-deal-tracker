@@ -45,4 +45,17 @@ CREATE TABLE IF NOT EXISTS watchlist (
         UNIQUE (user_id, game_id)
 );
 
+CREATE TABLE IF NOT EXISTS top_deals (
+    position INTEGER PRIMARY KEY,
+    game_id integer NOT NULL,
+    title text NOT NULL,
+    store_id integer NOT NULL,
+    sale_price NUMERIC(10, 2) NOT NULL,
+    normal_price NUMERIC(10, 2) NOT NULL,
+    thumb_url text,
+    recorded_on DATE NOT NULL,
+    savings NUMERIC(5, 2) NOT NULL,
+    deal_id text  -- CheapShark dealID, for the buy link (cheapshark.com/redirect?dealID=)
+);
+
 CREATE INDEX IF NOT EXISTS prices_game_recorded_on ON price_history (game_id, recorded_on);

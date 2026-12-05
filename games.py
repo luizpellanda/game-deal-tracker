@@ -137,3 +137,36 @@ def search_games(
     GAME_SEARCH_CACHE[key] = (time.monotonic(), games_list)
 
     return games_list
+
+
+@router.get("/top-deals")
+def get_top_deals():
+
+    with psycopg.connect(DATABASE_URL) as conn:
+        rows = conn.execute(
+            """
+            SELECT position, game_id, title, store_id, sale_price, normal_price, thumb_url, recorded_on, savings, deal_id
+            FROM top_deals
+            ORDER BY position
+            """
+        ).fetchall()
+
+    results = []
+
+    for row in rows:
+        results.append(
+            {
+                "position": row[0],
+                "game_id": row[1],
+                "title": row[2],
+                "thumb_url": row[6],
+                "store_id": row[3],
+                "sale_price": row[4],
+                "normal_price": row[5],
+                "savings": row[8],
+                "deal_id": row[9],
+                "recorded_on": row[7],
+            }
+        )
+
+    return results
