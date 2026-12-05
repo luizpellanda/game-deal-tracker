@@ -1483,3 +1483,22 @@ a.deal-card:hover .buy-link {
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }
+
+/* Home grid: every card in a row has the same height, and the title always
+   takes 2 lines, so prices and store lines line up even when a title wraps. */
+.deal-grid > li {
+  display: flex;
+}
+
+.deal-grid .deal-card {
+  height: 100%;
+}
+
+.deal-grid .deal-body {
+  flex: 1;
+  align-content: start;
+}
+
+.deal-grid .deal-title {
+  min-height: calc(1.3em * 2);
+}
