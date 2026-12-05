@@ -17,6 +17,7 @@ const STORE_NAMES = {
   25: "Epic Games Store",
   27: "Gamesplanet",
   30: "IndieGala",
+  32: "AllYouPlay",
   35: "DreamGame",
 };
 

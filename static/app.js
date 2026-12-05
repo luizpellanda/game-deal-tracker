@@ -1,59 +1,59 @@
 // Landing page. It only talks to our own API:
-//   GET /games, GET /games/{id}/history (through history.js), POST /auth/login (recruiter button)
-// Helpers ($, el, money, coverImage, showHistory...) come from history.js, loaded first.
+//   GET /top-deals, POST /auth/login (recruiter button)
+// Helpers ($, el, money, coverImage, storeName, formatDate...) come from history.js, loaded first.
 // URLs are relative, so the page also works when served under a path like /deals/.
 
-const TOP_COUNT = 10;
 const AFTER_LOGIN = "watchlist.html";
-
-const state = {
-  games: [],
-};
+// Store links must go through CheapShark (their rule), never straight to the store.
+const BUY_URL = "https://www.cheapshark.com/redirect?dealID=";
 
 // ---------------------------------------------------------------------------
-// Deal cards
+// Deal cards (top deals saved once a day by top_deals.py)
 // ---------------------------------------------------------------------------
 
-function byDiscountThenTitle(a, b) {
-  const da = a.discount_percent ?? -1;
-  const db = b.discount_percent ?? -1;
-  return db - da || a.title.localeCompare(b.title);
+function todayUtc() {
+  return new Date().toISOString().slice(0, 10);
 }
 
-function dealCard(game) {
-  const card = el("button", "deal-card");
-  card.type = "button";
-  card.dataset.historyId = String(game.id);
-  card.setAttribute("aria-pressed", "false");
-
-  const cover = el("div", "deal-cover");
-  cover.append(coverImage(game.thumb_url));
-
-  if (game.discount_percent > 0) {
-    const off = el("span", "deal-off", `−${game.discount_percent}%`);
-    off.setAttribute("aria-label", `${game.discount_percent} percent off`);
-    cover.append(off);
-  } else if (game.lowest_price !== null) {
-    cover.append(el("span", "deal-off none", "Full price"));
+// The whole card is the buy link (new tab). Without a dealID it is a plain card.
+function dealCard(deal) {
+  const store = storeName(deal.store_id);
+  let card;
+  if (deal.deal_id) {
+    card = el("a", "deal-card");
+    // dealID comes already URL-encoded from CheapShark: decode first so it is not encoded twice.
+    card.href = BUY_URL + encodeURIComponent(decodeURIComponent(deal.deal_id));
+    card.target = "_blank";
+    card.rel = "noopener";
+    card.setAttribute("aria-label", `${deal.title}, ${money.format(deal.sale_price)} at ${store}. Opens the store in a new tab.`);
+  } else {
+    card = el("div", "deal-card static");
   }
+
+  const discount = Math.round(deal.savings);
+  const cover = el("div", "deal-cover");
+  cover.append(coverImage(deal.thumb_url));
+  const off = el("span", "deal-off", `−${discount}%`);
+  off.setAttribute("aria-label", `${discount} percent off`);
+  cover.append(off);
 
   const body = el("div", "deal-body");
-  body.append(el("span", "deal-title", game.title));
+  body.append(el("span", "deal-title", deal.title));
+
   const prices = el("div", "deal-prices");
-  if (game.lowest_price === null) {
-    prices.append(el("span", "price-none", "No price yet"));
-  } else {
-    prices.append(el("span", "price-now", money.format(game.lowest_price)));
-    if (game.discount_percent > 0) {
-      const was = el("span", "price-was", money.format(game.normal_price));
-      was.setAttribute("aria-label", `normally ${money.format(game.normal_price)}`);
-      prices.append(was);
-    }
-  }
+  prices.append(el("span", "price-now", money.format(deal.sale_price)));
+  const was = el("span", "price-was", money.format(deal.normal_price));
+  was.setAttribute("aria-label", `normally ${money.format(deal.normal_price)}`);
+  prices.append(was);
   body.append(prices);
 
+  const storeLine = el("span", "deal-store", `at ${store}`);
+  if (deal.deal_id) {
+    storeLine.append(" · ", el("span", "buy-link", "Buy"));
+  }
+  body.append(storeLine);
+
   card.append(cover, body);
-  card.addEventListener("click", () => showHistory(game));
   return card;
 }
 
@@ -74,32 +74,39 @@ function showSkeleton() {
   }
 }
 
+// Says which day the list is from. If today's update has not run (or failed),
+// the list is yesterday's, and the page says so instead of pretending.
+function showListDate(recordedOn) {
+  const dateLine = $("deals-date");
+  if (recordedOn === todayUtc()) {
+    dateLine.textContent = `Updated ${formatDate(recordedOn)}`;
+  } else {
+    dateLine.textContent = `List from ${formatDate(recordedOn)}. Today's update isn't in yet.`;
+  }
+}
+
 async function loadDeals() {
   const grid = $("deal-grid");
   showSkeleton();
   try {
-    const games = await getJson("games");
-    state.games = games
-      .filter((game) => game.lowest_price !== null)
-      .sort(byDiscountThenTitle)
-      .slice(0, TOP_COUNT);
+    const deals = await getJson("top-deals");
 
     grid.replaceChildren();
-    if (state.games.length === 0) {
-      setStatus($("deals-status"), "No prices collected yet. They appear after the first daily collection.");
+    if (deals.length === 0) {
+      setStatus($("deals-status"), "Today's deals aren't in yet. They show up after the daily update.");
       return;
     }
 
-    for (const game of state.games) {
+    showListDate(deals[0].recorded_on);
+    for (const deal of deals) {
       const item = el("li");
-      item.append(dealCard(game));
+      item.append(dealCard(deal));
       grid.append(item);
     }
 
-    // The biggest discount also gets the big card in the hero.
-    const best = state.games[0];
+    // The biggest discount (position 1) also gets the big card in the hero.
     const hero = $("hero-deal");
-    hero.replaceChildren(dealCard(best), el("p", "hero-caption", "Biggest discount today"));
+    hero.replaceChildren(dealCard(deals[0]), el("p", "hero-caption", "Biggest discount of the day"));
   } catch {
     grid.replaceChildren();
     setStatus($("deals-status"), "Could not load today's deals. Please try again in a minute.", true);

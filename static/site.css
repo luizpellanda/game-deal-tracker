@@ -1448,3 +1448,38 @@ tr.cheapest td {
 .buy-link:hover {
   text-decoration: underline;
 }
+
+/* Home top deals: the card is a link to the store (through CheapShark) */
+a.deal-card {
+  text-decoration: none;
+}
+
+a.deal-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.deal-card.static {
+  cursor: default;
+}
+
+.deal-card.static:hover {
+  transform: none;
+}
+
+.deal-store {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+a.deal-card:hover .buy-link {
+  text-decoration: underline;
+}
+
+.deals-date {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}

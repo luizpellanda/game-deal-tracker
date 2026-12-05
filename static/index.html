@@ -21,7 +21,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <link rel="stylesheet" href="site.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body data-page="home">
   <header class="site-header">
@@ -85,49 +84,12 @@
       <div class="section-head">
         <div>
           <h2 id="deals-title">Today's biggest discounts</h2>
-          <p>The largest discounts of the day among the games we track. Updated once a day. Pick one to see its price history.</p>
+          <p>Well-rated PC games (80%+ on Steam, 10,000+ reviews) with the largest discounts right now, one store per game. Updated once a day.</p>
         </div>
+        <p id="deals-date" class="deals-date"></p>
       </div>
       <ul id="deal-grid" class="deal-grid" aria-busy="true"></ul>
       <p id="deals-status" class="status" role="status" aria-live="polite"></p>
-    </section>
-
-    <section id="history" class="history" aria-labelledby="history-title" tabindex="-1" hidden>
-      <div class="history-head">
-        <div>
-          <p class="eyebrow">Price history</p>
-          <h2 id="history-title" class="history-title"></h2>
-          <p id="history-summary" class="history-summary"></p>
-        </div>
-        <span id="history-pill" class="pill" hidden></span>
-      </div>
-      <div id="history-chart-area">
-        <ul class="legend" aria-label="Legend">
-          <li><span class="key" aria-hidden="true"></span>Lowest price of the day</li>
-          <li><span class="key key-normal" aria-hidden="true"></span>Normal price</li>
-        </ul>
-        <div class="chart-box">
-          <canvas id="history-chart" role="img" aria-label="Price history chart"></canvas>
-        </div>
-        <p id="history-note" class="note" hidden></p>
-        <details class="table-view">
-          <summary>All prices by store</summary>
-          <div class="table-scroll">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Store</th>
-                  <th scope="col" class="num">Price</th>
-                  <th scope="col" class="num">Normal price</th>
-                </tr>
-              </thead>
-              <tbody id="history-rows"></tbody>
-            </table>
-          </div>
-        </details>
-      </div>
-      <p id="history-status" class="status" role="status" aria-live="polite"></p>
     </section>
 
     <section class="about" aria-labelledby="about-title">
