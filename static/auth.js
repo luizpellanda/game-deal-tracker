@@ -34,7 +34,7 @@ async function postJson(url, body) {
 // Who is logged in? Returns { id, username } or null.
 async function getMe() {
   try {
-    const response = await fetch("/auth/me");
+    const response = await fetch("auth/me");
     return response.ok ? await response.json() : null;
   } catch {
     return null;
@@ -84,7 +84,7 @@ function setBusy(form, busy, busyText) {
 async function logIn(form, username, password) {
   clearError(form);
   setBusy(form, true, "Logging in…");
-  const result = await postJson("/auth/login", { username, password });
+  const result = await postJson("auth/login", { username, password });
   if (result.ok) {
     window.location.href = AFTER_LOGIN;
     return;
@@ -148,7 +148,7 @@ function setUpRegister() {
 
     clearError(form);
     setBusy(form, true, "Creating account…");
-    const created = await postJson("/auth/register", { username: name, password: password.value });
+    const created = await postJson("auth/register", { username: name, password: password.value });
 
     if (!created.ok) {
       setBusy(form, false);
@@ -161,7 +161,7 @@ function setUpRegister() {
     }
 
     // Account created: log in right away, so the person lands on their account.
-    const login = await postJson("/auth/login", { username: name, password: password.value });
+    const login = await postJson("auth/login", { username: name, password: password.value });
     window.location.href = login.ok ? AFTER_LOGIN : "login.html";
   });
 }
@@ -185,7 +185,7 @@ async function setUpAccount() {
   logoutButton.addEventListener("click", async () => {
     logoutButton.disabled = true;
     logoutButton.textContent = "Logging out…";
-    await postJson("/auth/logout");
+    await postJson("auth/logout");
     window.location.href = "login.html";
   });
 
@@ -201,7 +201,7 @@ async function setUpAccount() {
 
     clearError(form);
     setBusy(form, true, "Deleting…");
-    const result = await postJson("/auth/delete-account", { password: password.value });
+    const result = await postJson("auth/delete-account", { password: password.value });
 
     if (result.ok) {
       window.location.href = "./";

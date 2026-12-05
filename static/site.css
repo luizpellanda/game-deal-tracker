@@ -1,4 +1,4 @@
-/* Game Deal Tracker: one stylesheet for the whole site.
+/* DealWatch: one stylesheet for the whole site.
    Phase 2 design: Geist + Geist Mono, navy near-black in dark mode, soft gray in light mode,
    one green accent used sparingly (main button, discounts, the lowest price line). */
 
@@ -1500,5 +1500,10 @@ a.deal-card:hover .buy-link {
 }
 
 .deal-grid .deal-title {
+  min-height: calc(1.3em * 2);
+}
+
+/* Watchlist: same 2-line title as the home cards, so prices and targets line up */
+.watch-body .deal-title {
   min-height: calc(1.3em * 2);
 }
